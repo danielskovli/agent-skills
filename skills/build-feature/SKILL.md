@@ -1,8 +1,7 @@
 ---
 name: build-feature
-description: Build a feature or non-trivial fix from an idea or an issue to a draft pull request, with a team of Opus subagents (implementers, red team, code quality, acceptance) around three gates with the user - the spec, a demo and the draft. Runs only as /build-feature.
+description: Build a feature or non-trivial fix from an idea or an issue to a draft pull request, with a team of Opus subagents (implementers, red team, code quality, acceptance) around three gates with the user - the spec, a demo and the draft. Use when asked to build, implement or take an issue to a pull request and the change is feature-sized. Not for a small fix, or for one pass alone (use red-team, code-quality-review or acceptance-check).
 user-invocable: true
-disable-model-invocation: true
 argument-hint: "[issue or idea]"
 ---
 
