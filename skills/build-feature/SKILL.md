@@ -369,7 +369,7 @@ Its report includes `evidence/evidence.md`, a draft of the pull request's Eviden
 Satisfy the gates **before** opening: changelog entry, regenerated snapshots, formatter clean, full suite green. When
 CI skips drafts in this repository, the user reads this draft before any CI has run, so run its checks yourself: each
 workflow that skips drafts and whose `paths` filter matches the diff, by the commands its jobs run. Name each one you
-cannot run locally, such as a long browser matrix, in the hand-over comment.
+cannot run locally, such as a long browser matrix, in the report.
 
 Write the description for a reviewer who hasn't read the issue, in plain paraphrase. Describe the change, never how
 the work unfolded: no review-round narration, no "this reverses the earlier approach". The shape that works:
@@ -387,15 +387,14 @@ Leave out what the reader can see for themselves: no "Verification" section, no 
 commit-by-commit account. Aim for well under 400 words, evidence aside. A PR with nothing to relate gets no Related
 section, not an empty one.
 
-Open it with `gh pr create --draft`. Then hand it over in one PR comment that mentions the user who asked for the work
-(their GitHub login comes from your environment's instructions, or ask at gate 1). The comment holds only what needs
-them: each `not handling` and `question:` entry from the ledger in a line, what you decided unattended at gates 1 and
-2, and the checks you could not run. It is their sign-off list, so it stays out of the description, which describes
-the change for any reader. When you post as the user's own GitHub login, the mention notifies nobody; the report in
-Phase 9 is then the notice.
+Open it with `gh pr create --draft`. What needs the user goes in the Phase 9 report, not on the pull request: each
+`not handling` and `question:` entry from the ledger, what you decided unattended at gates 1 and 2, and the checks you
+could not run. It is their sign-off list. Put it also in the task they track the work in, when your environment's
+instructions name a task tracker. A comment on the pull request would be a third copy of it, in front of every
+reviewer, and the description describes the change for any reader.
 
 The draft is yours; ready is the team's. Don't mark it ready yourself: in many repositories that asks the code owners
-for review. When CI runs on drafts here, do Phase 10's CI work before the hand-over comment, so the user sees it green.
+for review. When CI runs on drafts here, do Phase 10's CI work before you report, so the user sees it green.
 
 ## Phase 9 — Record and report (gate 3)
 
@@ -421,9 +420,10 @@ Then report, as below. Gate 3 is the user reading the draft and marking it ready
 
 ## Phase 10 — Iterate on CI and bot review
 
-This starts when the user comes back to the PR: they answer the hand-over comment, or mark it ready. If this session is
-still running, wait with a background loop that has no time limit, polling `gh pr view <n> --json isDraft,comments`
-every few minutes. Otherwise this phase is a later "pick up PR #N", starting from the run directory.
+This starts when the user comes back to the work: they answer the sign-off list, or mark the PR ready. If this
+session is still running, wait with a background loop that has no time limit, polling
+`gh pr view <n> --json isDraft,comments` every few minutes. Otherwise this phase is a later "pick up PR #N", starting
+from the run directory.
 
 Answers on the sign-off list come first. "Handle it" goes through Phase 5's handling, and "fine" closes the entry.
 
