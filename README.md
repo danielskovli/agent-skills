@@ -5,7 +5,7 @@ an issue to a pull request a reviewer can trust:
 
 | Skill | What it does |
 | --- | --- |
-| `build-feature` | Takes a feature or an issue to a draft pull request through three gates with you (the spec, a demo, the draft), running the skills below as subagents. |
+| `build-feature` | Takes any change beyond a tiny one, from an idea or an issue to a draft pull request, through three gates with you (the spec, a demo, the draft), running the skills below as subagents, scaled to what a mistake would cost. |
 | `red-team` | Tries to break a change and returns each problem as a failing test. |
 | `code-quality-review` | Judges how a change will age against the repository's own guides; read-only unless asked to apply its findings. |
 | `acceptance-check` | A last pass that uses each acceptance criterion as a user would and records the evidence. |

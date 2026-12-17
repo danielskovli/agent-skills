@@ -1,6 +1,6 @@
 ---
 name: build-feature
-description: Build a feature or non-trivial fix from an idea or an issue to a draft pull request, with a team of Opus subagents (implementers, red team, code quality, acceptance) around three gates with the user - the spec, a demo and the draft. Use when asked to build, implement or take an issue to a pull request and the change is feature-sized. Not for a small fix, or for one pass alone (use red-team, code-quality-review or acceptance-check).
+description: Build a feature or fix from an idea or an issue to a draft pull request, with a team of Opus subagents (implementers, red team, code quality, acceptance) around three gates with the user - the spec, a demo and the draft. Use for any change beyond a tiny one, whether or not the user asks for it by name, scaled to what a mistake would cost. Not for a tiny change (a docstring, a typo, a configuration value), or for one pass alone (use red-team, code-quality-review or acceptance-check).
 user-invocable: true
 argument-hint: "[issue or idea]"
 ---
@@ -44,8 +44,20 @@ This flow builds one pull request. When the spec needs more than one, agree the 
 per slice, in merge order, each branching from the one before. A fix that belongs to an earlier slice is made in that
 slice, and the later ones are rebased onto it.
 
-Scale to the change. Under roughly 100 lines of logic with no new concept, run one red team round, skip the code
-quality pass, and run acceptance only when the result can be seen. Never skip the red team.
+Run this flow for any change beyond a tiny one, whether or not the user asked for it by name, and scale it to what a
+mistake would cost, not to the line count. Say at the start which scale you chose and why, so the user can raise it:
+
+- **Tiny**: a docstring, a comment, a typo, a rename within one file, a value in configuration. No flow: make the
+  change and run its checks.
+- **Contained**: a small piece of behaviour in one component, whose effect is easy to see and cheap to undo. Gate 1 is
+  a short spec in chat (the criteria and what is out of scope), still waiting for a yes; one red team round; code
+  quality only for a new concept; acceptance only when the result can be seen.
+- **Full**: everything else, and any change, however short, that crosses a boundary: a contract between two
+  components or services, persisted data or its migration, concurrency or retries, code that reads or rewrites code
+  and configuration other people wrote, security or privilege (authentication, tokens, workflows that hold secrets).
+  The whole flow as written.
+
+In doubt between two, take the larger. Once the flow runs, never skip the red team.
 
 When told to stop, finish the step in hand, commit it, bring the ledger up to date and report where the run stands.
 Never leave a run that only you could pick up: the run directory and the branch are what a later session starts from.
@@ -140,7 +152,9 @@ call the user signs off; or `question: <what the user must decide>`.
 
 3. Read the conventions that bind you: `AGENTS.md` / `CLAUDE.md` at every level from repo root down to the code you're
    touching, and the contributing guide and coding standards. Note the build/test/format commands, versioning and
-   breaking-change rules, and anything about generated files.
+   breaking-change rules, and anything about generated files. Then read the repository's documents on the concerns
+   the change touches, such as logging and sensitive data, security or error handling, often under `docs/`: a spec
+   decision that breaks one of them otherwise reaches review before anyone notices.
 
 4. **Find the repo's gates before you write code**, not after. Snapshot/approval tests, public-API baselines, changelog
    requirements, formatters enforced at build time, generated files that must be regenerated. Find out whether CI runs
@@ -173,8 +187,9 @@ write `spec.md`:
 <What was decided while sparring, and why. What the user ruled out.>
 
 ## Size and slices
-<Estimated lines of logic, which sets how much of the flow runs ("The shape"). One pull request per idea: when the
-change carries several, the slices and the order they land in. One large idea stays one pull request.>
+<The scale ("The shape") and why: what a mistake would cost, and which boundaries the change crosses. One pull
+request per idea: when the change carries several, the slices and the order they land in. One large idea stays one
+pull request.>
 
 ## Open questions
 ```
@@ -274,7 +289,7 @@ Unattended, make the capture anyway and put it in the report.
 
 ## Phase 4 — Introspect
 
-Before the red team, interrogate yourself honestly. Three questions, each with a consequence:
+Before the red team, interrogate yourself honestly. Four questions, each with a consequence:
 
 - **Is there anything I'm not sure or confident about?** Unease is data. If verifying is cheap, verify it now.
   Otherwise it becomes a named concern in the red team's brief: what you are unsure of, not why you chose what you did.
@@ -284,6 +299,10 @@ Before the red team, interrogate yourself honestly. Three questions, each with a
 - **If I were building this from scratch, what would I do differently?** Widen the lens from your diff to the whole
   component: latent bugs in code you didn't touch, missing timeouts, silent failure modes, cache keys that don't cover
   everything they should.
+- **What does it trust?** For code that holds a privilege (a token with write access, a secret, someone's
+  credentials, an elevated role): which code it runs and which inputs it reads, from which branch, repository or user,
+  and who can change them. Every answer that is not "only us" is a named concern for the red team, and so is the
+  privilege itself: what the token or role can do.
 
 Answers to the third question, and the adjacent problems from Phase 3, do **not** get folded into the PR. Capture them
 as your environment's instructions say (an inbox for the user to triage, say; not issue comments or new issues

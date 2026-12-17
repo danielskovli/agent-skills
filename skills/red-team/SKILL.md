@@ -1,6 +1,6 @@
 ---
 name: red-team
-description: Try to break a change before review. Attack a branch or pull request for correctness (boundaries, failure paths, concurrency, state over time, interaction with the rest of the product) and return each real problem as a failing test, with what was checked and found sound. Use when asked to red-team, stress-test, break or poke holes in a change, and as the red team in a build flow. Returns tests, not a written review (that is review-pr); not for style or structure.
+description: Try to break a change before review. Attack a branch or pull request for correctness (boundaries, failure paths, concurrency, state over time, trust and privilege, interaction with the rest of the product) and return each real problem as a failing test, with what was checked and found sound. Use when asked to red-team, stress-test, break or poke holes in a change, and as the red team in a build flow. Returns tests, not a written review (that is review-pr); not for style or structure.
 ---
 
 # Red team
@@ -52,10 +52,22 @@ For each claim, look for the input or the situation that breaks it. The usual pl
   version writes that the old one must read during a rollout.
 - **The rest of the product**: existing features that touch the same data or screen, configuration and permission
   variations, other roles.
-- **Security boundaries**: who can call it, what it trusts from the client, what it exposes in errors and logs.
+- **Trust and privilege**: who can call it, what it trusts from the client, what it exposes in errors and logs. For
+  anything that holds a privilege (a token with write access, a secret, a user's credentials, an elevated role): which
+  code it runs and which inputs it reads, from which branch, repository or user, and who can change them. CI workflows
+  count: a job holding a write token that runs code from a pull request's branch hands the token to whoever can push
+  there. Ask this whether or not the author named it.
+- **Shapes the author didn't write**: when the change reads code, configuration or data that other people write (an
+  analyzer, a migration, a parser, an importer), list the shapes its format allows, not only those in the fixtures,
+  and run it over a corpus of real inputs where the repository has one, such as example apps or test data.
 
 Prefer running to reasoning: run the code, call the endpoint, drive the UI, read the bytes actually written. Start
-with the concerns the author named.
+with the concerns the author named, but don't stop at them.
+
+When you fake a tool or a dependency to make the code runnable, fake only what lies outside the claim you are testing.
+A fake that replaces the part where the risk lives cannot fail: a stand-in for `go run` that runs a binary built from
+the trusted checkout hides exactly the question of which code runs. Make each fake behave like the real thing in the
+respect under attack, and name it in the report.
 
 ## 3. Prove it
 
@@ -79,7 +91,8 @@ test fails, and restore it. Report each test that passes anyway.
    The evidence is **CONFIRMED** with the test's name and commit, or the script, or **PLAUSIBLE** with the reasoning
    and what would confirm it.
 3. Tests that are not load-bearing.
-4. What you checked and found sound, one line each. This is how the author knows what you covered.
+4. What you checked and found sound, one line each, then what you faked or could not reach. This is how the author
+   knows what you covered and what you didn't.
 5. Your worktree's path and head commit.
 
 ## 5. When the author answers
